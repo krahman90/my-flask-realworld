@@ -26,6 +26,7 @@ blueprint = Blueprint('articles', __name__)
              'favorited': fields.Str(), 'limit': fields.Int(), 'offset': fields.Int()})
 @marshal_with(articles_schema)
 def get_articles(tag=None, author=None, favorited=None, limit=20, offset=0):
+    print("Fetching articles...") # Simulated change
     res = Article.query
     if tag:
         res = res.filter(Article.tagList.any(Tags.tagname == tag))
