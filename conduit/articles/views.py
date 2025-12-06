@@ -34,7 +34,9 @@ def get_articles(tag=None, author=None, favorited=None, limit=20, offset=0):
         res = res.join(Article.author).join(User).filter(User.username == author)
     if favorited:
         res = res.join(Article.favoriters).filter(User.username == favorited)
-    return res.offset(offset).limit(limit).all()
+    # Breaking change: wrapping the list in a dict with a new key 'article_list'
+    # Original: return res.offset(offset).limit(limit).all()
+    return {'article_list': res.offset(offset).limit(limit).all()}
 
 
 @blueprint.route('/api/articles', methods=('POST',))
