@@ -26,6 +26,7 @@ blueprint = Blueprint('articles', __name__)
              'favorited': fields.Str(), 'limit': fields.Int(), 'offset': fields.Int()})
 @marshal_with(articles_schema)
 def get_articles(tag=None, author=None, favorited=None, limit=20, offset=0):
+    print("Fetching articles...") # Simulated change
     res = Article.query
     if tag:
         res = res.filter(Article.tagList.any(Tags.tagname == tag))
@@ -33,7 +34,9 @@ def get_articles(tag=None, author=None, favorited=None, limit=20, offset=0):
         res = res.join(Article.author).join(User).filter(User.username == author)
     if favorited:
         res = res.join(Article.favoriters).filter(User.username == favorited)
-    return res.offset(offset).limit(limit).all()
+    # Breaking change: wrapping the list in a dict with a new key 'article_list'
+    # Original: return res.offset(offset).limit(limit).all()
+    return {'article_list': res.offset(offset).limit(limit).all()}
 
 
 @blueprint.route('/api/articles', methods=('POST',))
@@ -166,3 +169,4 @@ def delete_comment_on_article(slug, cid):
     comment = article.comments.filter_by(id=cid, author=current_user.profile).first()
     comment.delete()
     return '', 200
+# Change
